@@ -14,3 +14,9 @@ Google News: crore turnover firms | https://news.google.com/rss/search?q=%22cror
 Google News: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+when:3d&hl=en-IN&gl=IN&ceid=IN:en
 Google News: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+when:3d&hl=en-IN&gl=IN&ceid=IN:en
 Google News: Forbes India entrepreneurs | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: luxury car buyers | https://news.google.com/rss/search?q=%28%22Rolls-Royce%22+OR+Bentley+OR+Lamborghini+OR+Ferrari+OR+%22Maybach%22%29+businessman+OR+founder+OR+industrialist+buys+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: Rolls-Royce owners India | https://news.google.com/rss/search?q=%22Rolls-Royce%22+%28Cullinan+OR+Spectre+OR+Ghost+OR+Phantom%29+owner+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: VIP number plate auction | https://news.google.com/rss/search?q=VIP+OR+fancy+number+plate+auction+crore+businessman+India+when:14d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: brand campaigns and CMOs | https://news.google.com/rss/search?q=brand+launches+campaign+CMO+OR+%22marketing+head%22+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: WhatsApp marketing brands | https://news.google.com/rss/search?q=WhatsApp+marketing+OR+%22WhatsApp+Business%22+brand+India+customers+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: CXO moves (marketing, digital) | https://news.google.com/rss/search?q=appointed+%22Chief+Marketing+Officer%22+OR+%22Chief+Digital+Officer%22+OR+%22Chief+Business+Officer%22+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
