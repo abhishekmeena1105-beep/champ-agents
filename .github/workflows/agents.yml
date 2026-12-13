@@ -1,0 +1,82 @@
+name: Champ agents
+on:
+  schedule:
+    - cron: "15 * * * *"   # every hour; runs queue one after another, so work continues almost non-stop
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: champ-agents
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      VAULT_MINUTES: "15"
+      LIST_MINUTES: "15"
+      HAWK_MINUTES: "15"
+      LEDGER_MINUTES: "10"
+      DOT_MINUTES: "30"
+      FLUSH_SECONDS: "600"
+      FEEDS_FILE: "feeds.txt"
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+      SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+      DATA_KEY: ${{ secrets.DATA_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Unlock data
+        run: |
+          [ -n "$DATA_KEY" ] || { echo "missing key"; exit 1; }
+          if [ -f vault.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in vault.enc | tar xz; fi
+          mkdir -p data
+          pip install -q yt-dlp
+      - name: Mic Drop (new podcast episodes)
+        working-directory: agents
+        run: python mic_drop.py
+        continue-on-error: true
+      - name: Podcast Vault (guest names from podcast history)
+        working-directory: agents
+        run: python podcast_vault.py
+        continue-on-error: true
+      - name: List Hunter (Forbes, awards, D2C, VC portfolios)
+        working-directory: agents
+        run: python list_hunter.py
+        continue-on-error: true
+      - name: Headline Hawk (fresh news)
+        working-directory: agents
+        run: python headline_hawk.py
+        continue-on-error: true
+      - name: Headline Hawk (older news, 4 months back)
+        working-directory: agents
+        run: FEEDS_FILE=backfill_feeds.txt python headline_hawk.py
+        continue-on-error: true
+      - name: The Ledger + Matchmaker (merge + score)
+        working-directory: agents
+        run: python ledger.py
+        continue-on-error: true
+      - name: Dot Connector (name + LinkedIn for every lead)
+        working-directory: agents
+        run: python dot_connector.py
+        continue-on-error: true
+      - name: Front Desk (clean Leads tab)
+        working-directory: agents
+        run: python leads.py
+        continue-on-error: true
+      - name: Lock and save data
+        if: always()
+        run: |
+          [ -d data ] || exit 0
+          tar cz data | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:DATA_KEY -out vault.enc
+          git config user.name "champ-agents"
+          git config user.email "champ-agents@users.noreply.github.com"
+          git add vault.enc
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Encrypted data $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git rebase -q -X theirs origin/main && git push -q origin HEAD:main && echo "saved" && exit 0
+            git rebase --abort 2>/dev/null || true; sleep 10
+          done
+          echo "save failed"; exit 1

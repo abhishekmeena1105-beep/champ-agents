@@ -1,0 +1,65 @@
+# One-time backfill: older news in 2-week windows (newest first)
+Backfill 26 Nov-10 Dec: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 26 Nov-10 Dec: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-11-26+before:2026-12-10&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 12 Nov-26 Nov: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-11-12+before:2026-11-26&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 29 Oct-12 Nov: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-10-29+before:2026-11-12&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 15 Oct-29 Oct: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-10-15+before:2026-10-29&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 01 Oct-15 Oct: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-10-01+before:2026-10-15&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 17 Sep-01 Oct: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-09-17+before:2026-10-01&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 03 Sep-17 Sep: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-09-03+before:2026-09-17&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: crore turnover | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en
+Backfill 20 Aug-03 Sep: Forbes India | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+after:2026-08-20+before:2026-09-03&hl=en-IN&gl=IN&ceid=IN:en

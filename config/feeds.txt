@@ -1,0 +1,16 @@
+# source | RSS feed URL (Indian startup & business news)
+Inc42 | https://inc42.com/feed/
+YourStory | https://yourstory.com/feed
+ET Tech Funding | https://economictimes.indiatimes.com/tech/funding/rssfeeds/78570540.cms
+Google News: funding | https://news.google.com/rss/search?q=startup+raises+funding+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: Series A/B | https://news.google.com/rss/search?q=%22Series+A%22+OR+%22Series+B%22+India+startup+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: D2C brands | https://news.google.com/rss/search?q=D2C+brand+founder+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: new CEO | https://news.google.com/rss/search?q=appointed+CEO+India+company+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: Gujarat business | https://news.google.com/rss/search?q=Gujarat+OR+Surat+OR+Ahmedabad+company+founder+expansion+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: business awards | https://news.google.com/rss/search?q=business+award+winners+India+founder+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: MSME awards | https://news.google.com/rss/search?q=MSME+award+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: business excellence awards | https://news.google.com/rss/search?q=%22business+excellence+award%22+OR+%22Times+Business+Awards%22+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: crore turnover firms | https://news.google.com/rss/search?q=%22crore+turnover%22+company+founder+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: new plants Gujarat | https://news.google.com/rss/search?q=new+plant+crore+investment+Gujarat+company+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: family business | https://news.google.com/rss/search?q=family+business+India+managing+director+expansion+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: Forbes India entrepreneurs | https://news.google.com/rss/search?q=%22Forbes+India%22+entrepreneur+when:7d&hl=en-IN&gl=IN&ceid=IN:en

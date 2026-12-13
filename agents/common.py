@@ -1,0 +1,163 @@
+"""Shared helpers for Champ cloud agents: free LLM calls with fallback, dedupe state,
+CSV backup and Google Sheet delivery. No secrets in code: everything comes from env vars.
+
+LLM providers are tried in order. Each is OpenAI-compatible:
+  GROQ_API_KEY    -> Groq (gpt-oss-120b)
+  GEMINI_API_KEY  -> Google AI Studio (gemini-2.5-flash)
+  LLM_BASE_URL + LLM_API_KEY (+ LLM_MODEL) -> any other endpoint, e.g. the local FreeLLM router
+"""
+import csv, json, os, re, time, urllib.parse, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+DATA.mkdir(exist_ok=True)
+UA = {"User-Agent": "Mozilla/5.0 (ChampAgents)"}
+
+
+def providers():
+    out = []
+    if os.environ.get("GROQ_API_KEY"):  # fastest free option. Each model has its own free daily quota: rotate.
+        for gm in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,llama-3.3-70b-versatile,meta-llama/llama-4-scout-17b-16e-instruct,"
+                                 "qwen/qwen3-32b,openai/gpt-oss-20b,llama-3.1-8b-instant").split(","):
+            out.append(("https://api.groq.com/openai/v1", os.environ["GROQ_API_KEY"], gm.strip()))
+    if os.environ.get("LLM_BASE_URL") and os.environ.get("LLM_API_KEY"):
+        out.append((os.environ["LLM_BASE_URL"].rstrip("/"), os.environ["LLM_API_KEY"], os.environ.get("LLM_MODEL", "gpt-oss-120b")))
+    # Keyless free AI (public data only): Pollinations anonymous tier
+    out.append(("https://text.pollinations.ai/openai", "", os.environ.get("POLLINATIONS_MODEL", "openai")))
+    if os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_ACTIONS"):
+        # Free GitHub Models via the workflow's own token (no API key needed)
+        out.append(("https://models.github.ai/inference", os.environ["GITHUB_TOKEN"], os.environ.get("GH_MODEL", "openai/gpt-4.1-mini")))
+    if os.environ.get("GEMINI_API_KEY"):
+        out.append(("https://generativelanguage.googleapis.com/v1beta/openai", os.environ["GEMINI_API_KEY"], "gemini-2.5-flash"))
+    if not out:  # unreachable now (keyless provider always present)
+        raise SystemExit("No LLM key set (GROQ_API_KEY, GEMINI_API_KEY or LLM_BASE_URL/LLM_API_KEY).")
+    return out
+
+
+_dead = set()  # (base, model) that hit a daily limit this run: skip them
+
+
+def llm_json(prompt, max_tokens=3000):
+    """Ask free models in order; skip any that is out of quota; return the parsed JSON object from the reply."""
+    import urllib.error
+    last = None
+    for base, key, model in providers():
+        if (base, model) in _dead:
+            continue
+        for attempt in range(3):
+            try:
+                body = json.dumps({"model": model, "temperature": 0, "max_tokens": max_tokens,
+                                   "messages": [{"role": "user", "content": prompt}]}).encode()
+                url = base if base.endswith("/openai") else base + "/chat/completions"
+                headers = {"Content-Type": "application/json", **UA}
+                if key:
+                    headers["Authorization"] = f"Bearer {key}"
+                req = urllib.request.Request(url, body, headers)
+                reply = json.loads(urllib.request.urlopen(req, timeout=120).read())["choices"][0]["message"]["content"] or ""
+                reply = re.sub(r"<think>.*?</think>", "", reply, flags=re.S)
+                m = re.search(r"\{.*\}", reply, re.S)
+                if m:
+                    return json.loads(m.group(0))
+                last = f"{model}: no JSON in reply"
+                break
+            except urllib.error.HTTPError as ex:
+                detail = ex.read()[:300].decode("utf-8", "ignore")
+                last = f"{model}: HTTP {ex.code} {detail[:120]}"
+                if ex.code == 429 and re.search(r"per day|TPD|RPD|daily", detail, re.I):
+                    _dead.add((base, model)); print(f"  {model}: daily free limit reached, switching"); break
+                if ex.code in (429, 500, 502, 503) and attempt < 2:
+                    wait = re.search(r"try again in ([0-9.]+)s", detail)
+                    time.sleep(min(float(wait.group(1)) + 1, 30) if wait else 10 * (attempt + 1)); continue
+                if ex.code in (400, 401, 403, 404, 413):
+                    _dead.add((base, model))
+                break
+            except Exception as ex:  # timeout / bad JSON: one quick retry, then next model
+                last = f"{model}: {ex}"
+                if attempt < 1:
+                    time.sleep(5); continue
+                break
+    print(f"  all providers failed: {last}")
+    return {}
+
+
+def fetch(url, timeout=30):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+
+
+def linkedin_search(name, company):
+    q = urllib.parse.quote(f"{name} {company} site:linkedin.com/in")
+    return f"https://www.google.com/search?q={q}"
+
+
+class Store:
+    """Dedupe + CSV backup + optional Google Sheet webhook for one agent."""
+
+    def __init__(self, agent, fields, key_fields):
+        self.agent, self.fields, self.key_fields = agent, fields, key_fields
+        self.csv = DATA / f"{agent}.csv"
+        self.seen = set()
+        if self.csv.exists():
+            with self.csv.open(encoding="utf-8") as f:
+                self.seen = {self._key(r) for r in csv.DictReader(f)}
+        self.new = []      # rows not yet delivered
+        self.added = []    # every row added this run
+        self.last_flush = time.time()
+
+    def _key(self, row):
+        return "|".join(str(row.get(k, "")).strip().lower() for k in self.key_fields)
+
+    def add(self, row):
+        k = self._key(row)
+        if not k.strip("|") or k in self.seen:
+            return False
+        self.seen.add(k)
+        clean = {f: row.get(f, "") for f in self.fields}
+        self.new.append(clean); self.added.append(clean)
+        if time.time() - self.last_flush > float(os.environ.get("FLUSH_SECONDS", "600")):
+            self.save()  # deliver to the Sheet every ~10 minutes, not only at the end
+        return True
+
+    def save(self):
+        self.last_flush = time.time()
+        if not self.new:
+            return
+        first = not self.csv.exists()
+        with self.csv.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, self.fields)
+            if first:
+                w.writeheader()
+            w.writerows(self.new)
+        print(f"{self.agent}: {len(self.new)} new rows saved to {self.csv.name}")
+        hook = os.environ.get("SHEET_WEBHOOK_URL")
+        if hook:
+            body = json.dumps({"secret": os.environ.get("SHEET_WEBHOOK_SECRET", ""), "tab": self.agent,
+                               "fields": self.fields, "rows": [[r[f] for f in self.fields] for r in self.new]}).encode()
+            try:
+                req = urllib.request.Request(hook, body, {"Content-Type": "application/json"})
+                print("  sheet:", urllib.request.urlopen(req, timeout=60).read()[:200].decode("utf-8", "ignore"))
+            except Exception as ex:
+                print(f"  sheet delivery failed: {ex}")
+        self.new = []
+
+
+def web_search(query, max_results=10):
+    """Free keyless web search (DuckDuckGo lite). Returns [{title, url, snippet}]. Public pages only."""
+    import html as _h
+    ua = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request("https://lite.duckduckgo.com/lite/",
+                                         urllib.parse.urlencode({"q": query, "kl": "in-en"}).encode(), ua)
+            page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+            links = re.findall(r'<a[^>]+href="([^"]+)"[^>]*class=.result-link.[^>]*>(.*?)</a>', page, re.S)
+            snips = re.findall(r"class='result-snippet'>(.*?)</td>", page, re.S)
+            clean = lambda s: re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", s))).strip()
+            out = [{"title": clean(t), "url": u, "snippet": clean(snips[i]) if i < len(snips) else ""}
+                   for i, (u, t) in enumerate(links[:max_results])]
+            if out:
+                return out
+        except Exception as ex:
+            print(f"  search error: {ex}")
+        time.sleep(15 * (attempt + 1))
+    return []
