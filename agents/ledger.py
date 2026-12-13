@@ -49,7 +49,8 @@ who sells these client offers:
 {offers}
 
 Score each lead 1-10 for how likely it is to buy ONE of these offers soon (fit, budget signal, timing, reachability
-of a named decision maker). No named person = max 6. Foreign-only or government = max 3. Pick the single best offer
+of a named decision maker). Score highest when the named person is the decision maker the offer names (owner/founder, or the WhatsApp/digital head).
+No named person = max 6. Foreign-only = max 3. Government bodies = max 3, but a sitting MLA/MP with a cabinet post can fit ZebraLearn Book. Pick the single best offer
 (or "None"). Give a one-line reason using only the facts given. Return JSON only:
 {{"leads":[{{"i":<number>,"score":<1-10>,"fit_offer":"","why_fit":""}}]}}
 
@@ -58,7 +59,8 @@ Leads:
 
 
 def main():
-    offers = "\n".join(l for l in (DATA / "offers.txt").read_text(encoding="utf-8").splitlines()
+    raw = os.environ.get("OFFERS_TEXT") or (DATA / "offers.txt").read_text(encoding="utf-8")
+    offers = "\n".join(l for l in raw.splitlines()
                        if "|" in l and not l.startswith("#"))
     store = Store("crm", FIELDS, ["person", "company"])
     pending = json.loads(PENDING.read_text(encoding="utf-8")) if PENDING.exists() else []

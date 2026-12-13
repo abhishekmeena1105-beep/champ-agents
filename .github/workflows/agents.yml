@@ -55,6 +55,7 @@ jobs:
         continue-on-error: true
       - name: The Ledger + Matchmaker (merge + score)
         working-directory: agents
+        env: { OFFERS_TEXT: "${{ secrets.OFFERS_TEXT }}" }
         run: python ledger.py
         continue-on-error: true
       - name: Dot Connector (name + LinkedIn for every lead)
