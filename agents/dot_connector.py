@@ -2,7 +2,8 @@
 LinkedIn profile using free public web search (no LinkedIn login, read-only). Runs after The Ledger."""
 import csv, json, os, sys, time, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from common import DATA, Store, llm_json, web_search
+import urllib.parse
+from common import DATA, ENGINE_HITS, Store, llm_json, web_search
 
 LEAD_FIELDS = ["Date", "Name", "Designation", "Company", "LinkedIn", "Score", "Best fit", "Email", "Phone"]
 FIELDS = ["score", "fit_offer", "company", "person", "role", "linkedin_url", "co_founders", "company_website",
@@ -31,6 +32,8 @@ def main():
     if not crm.exists():
         print("Dot Connector: no CRM yet"); return
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    if state.get("_v") != 2:  # search was blocked before 15 Dec: those failed tries don't count, retry them all
+        state = {k: v for k, v in state.items() if v == "done"}; state["_v"] = 2
     store = Store("dot_connector", FIELDS, ["company", "person"])
     front = Store("Leads", LEAD_FIELDS, ["Name", "Company"])  # live front page, filled as names are found
     leads = [r for r in csv.DictReader(crm.open(encoding="utf-8"))
@@ -55,7 +58,7 @@ def main():
             results += web_search(q, 8)
             time.sleep(4)
         if not results:
-            state[key] = int(state.get(key, 0) or 0) + 1; continue
+            continue  # search outage, not the lead's fault: don't burn a try
         text = "\n".join(f"- {x['title']} | {x['url']} | {x['snippet'][:300]}" for x in results)
         m = llm_json(PROMPT.format(company=r["company"], person=who, signal=r["signal"][:200], results=text), 800)
         if m.get("indian_business") is False:
@@ -66,6 +69,8 @@ def main():
         li = m.get("linkedin_url", "")
         if li and (li not in urls or "linkedin.com/in/" not in li):
             li = ""  # reject anything not seen in the results
+        if not li:  # no public profile in the results: give a one-click LinkedIn people search instead
+            li = "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(f"{m['person'].strip()} {r['company'].strip()}")
         ev = m.get("evidence_link", "") if m.get("evidence_link", "") in urls else ""
         store.add({"score": r["score"], "fit_offer": r["fit_offer"], "company": r["company"], "person": m["person"],
                    "role": m.get("role", ""), "linkedin_url": li, "co_founders": m.get("co_founders", ""),
@@ -76,8 +81,8 @@ def main():
         state[key] = "done"
         if found % 10 == 9:
             STATE.write_text(json.dumps(state, ensure_ascii=False, indent=0), encoding="utf-8")
-        found += 1; with_li += bool(li)
-    print(f"Dot Connector: {found} decision makers found, {with_li} with LinkedIn")
+        found += 1; with_li += "linkedin.com/in/" in li
+    print(f"Dot Connector: {found} decision makers found, {with_li} with a LinkedIn profile (rest get a LinkedIn search link); engines used: {ENGINE_HITS}")
     store.save(); front.save()
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=0), encoding="utf-8")
 

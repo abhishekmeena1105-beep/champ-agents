@@ -144,23 +144,71 @@ class Store:
         self.new = []
 
 
-def web_search(query, max_results=10):
-    """Free keyless web search (DuckDuckGo lite). Returns [{title, url, snippet}]. Public pages only."""
+_DEAD = set()  # engines that blocked us this run: skip them instead of waiting
+
+
+def _clean(s):
     import html as _h
-    ua = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
-    for attempt in range(3):
+    return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", s))).strip()
+
+
+def _ddg_lite(query, n, ua):
+    req = urllib.request.Request("https://lite.duckduckgo.com/lite/",
+                                 urllib.parse.urlencode({"q": query, "kl": "in-en"}).encode(), ua)
+    page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    links = re.findall(r'<a[^>]+href="([^"]+)"[^>]*class=.result-link.[^>]*>(.*?)</a>', page, re.S)
+    snips = re.findall(r"class='result-snippet'>(.*?)</td>", page, re.S)
+    return [{"title": _clean(t), "url": u, "snippet": _clean(snips[i]) if i < len(snips) else ""}
+            for i, (u, t) in enumerate(links[:n])]
+
+
+def _ddg_html(query, n, ua):
+    req = urllib.request.Request("https://html.duckduckgo.com/html/",
+                                 urllib.parse.urlencode({"q": query, "kl": "in-en"}).encode(), ua)
+    page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    out = []
+    for u, t in re.findall(r'class="result__a" href="([^"]+)"[^>]*>(.*?)</a>', page, re.S)[:n]:
+        m = re.search(r"uddg=([^&]+)", u)
+        out.append({"title": _clean(t), "url": urllib.parse.unquote(m.group(1)) if m else u, "snippet": ""})
+    snips = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', page, re.S)
+    for i, s in enumerate(snips[:len(out)]):
+        out[i]["snippet"] = _clean(s)
+    return out
+
+
+def _gnews(query, n, ua):
+    q = re.sub(r"\bsite:\S+", "", query).replace("founder CEO", "founder OR CEO OR director").strip()
+    url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=en-IN&gl=IN&ceid=IN:en"
+    x = urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=30).read().decode("utf-8", "ignore")
+    out = []
+    for item in re.findall(r"<item>(.*?)</item>", x, re.S)[:n]:
+        t = re.search(r"<title>(.*?)</title>", item, re.S); l = re.search(r"<link>(.*?)</link>", item, re.S)
+        d = re.search(r"<pubDate>(.*?)</pubDate>", item)
+        out.append({"title": _clean(t.group(1)) if t else "", "url": l.group(1).strip() if l else "",
+                    "snippet": "news" + (", " + d.group(1)[5:16] if d else "")})
+    return out
+
+
+ENGINES = [("ddg_lite", _ddg_lite), ("ddg_html", _ddg_html), ("google_news", _gnews)]
+ENGINE_HITS = {}
+
+
+def web_search(query, max_results=10):
+    """Free keyless web search with fallbacks: DuckDuckGo lite -> DuckDuckGo html -> Google News RSS.
+    An engine that blocks us (403/429) is skipped for the rest of the run. Public pages only."""
+    ua = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+          "Accept-Language": "en-IN,en;q=0.9"}
+    for name, fn in ENGINES:
+        if name in _DEAD:
+            continue
         try:
-            req = urllib.request.Request("https://lite.duckduckgo.com/lite/",
-                                         urllib.parse.urlencode({"q": query, "kl": "in-en"}).encode(), ua)
-            page = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
-            links = re.findall(r'<a[^>]+href="([^"]+)"[^>]*class=.result-link.[^>]*>(.*?)</a>', page, re.S)
-            snips = re.findall(r"class='result-snippet'>(.*?)</td>", page, re.S)
-            clean = lambda s: re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", s))).strip()
-            out = [{"title": clean(t), "url": u, "snippet": clean(snips[i]) if i < len(snips) else ""}
-                   for i, (u, t) in enumerate(links[:max_results])]
+            out = fn(query, max_results, ua)
             if out:
+                ENGINE_HITS[name] = ENGINE_HITS.get(name, 0) + 1
                 return out
+        except urllib.error.HTTPError as ex:
+            if ex.code in (403, 429, 202):
+                _DEAD.add(name); print(f"  search: {name} blocked ({ex.code}), switching engine")
         except Exception as ex:
-            print(f"  search error: {ex}")
-        time.sleep(15 * (attempt + 1))
+            print(f"  search error ({name}): {ex}")
     return []
