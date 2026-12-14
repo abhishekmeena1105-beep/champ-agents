@@ -5,6 +5,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
+  models: read
 concurrency: champ-agents
 jobs:
   scout:
@@ -20,6 +21,7 @@ jobs:
       FEEDS_FILE: "feeds.txt"
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GITHUB_TOKEN: ${{ github.token }}
       SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
       SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
       DATA_KEY: ${{ secrets.DATA_KEY }}

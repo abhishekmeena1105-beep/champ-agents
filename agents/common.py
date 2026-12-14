@@ -23,13 +23,16 @@ def providers():
             out.append(("https://api.groq.com/openai/v1", os.environ["GROQ_API_KEY"], gm.strip()))
     if os.environ.get("LLM_BASE_URL") and os.environ.get("LLM_API_KEY"):
         out.append((os.environ["LLM_BASE_URL"].rstrip("/"), os.environ["LLM_API_KEY"], os.environ.get("LLM_MODEL", "gpt-oss-120b")))
-    # Keyless free AI (public data only): Pollinations anonymous tier
-    out.append(("https://text.pollinations.ai/openai", "", os.environ.get("POLLINATIONS_MODEL", "openai")))
-    if os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_ACTIONS"):
-        # Free GitHub Models via the workflow's own token (no API key needed)
-        out.append(("https://models.github.ai/inference", os.environ["GITHUB_TOKEN"], os.environ.get("GH_MODEL", "openai/gpt-4.1-mini")))
     if os.environ.get("GEMINI_API_KEY"):
-        out.append(("https://generativelanguage.googleapis.com/v1beta/openai", os.environ["GEMINI_API_KEY"], "gemini-2.5-flash"))
+        for gm in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+            out.append(("https://generativelanguage.googleapis.com/v1beta/openai", os.environ["GEMINI_API_KEY"], gm))
+    if os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_ACTIONS"):
+        # Free GitHub Models via the workflow's own token (no API key needed). Each model has its own daily quota: rotate.
+        for gm in os.environ.get("GH_MODELS", "openai/gpt-4.1-mini,openai/gpt-4o-mini,meta/Llama-3.3-70B-Instruct,"
+                                 "mistral-ai/mistral-small-2503,openai/gpt-4.1-nano").split(","):
+            out.append(("https://models.github.ai/inference", os.environ["GITHUB_TOKEN"], gm.strip()))
+    # Keyless free AI (public data only): Pollinations anonymous tier, slow (1 reply / 45 s): last resort
+    out.append(("https://text.pollinations.ai/openai", "", os.environ.get("POLLINATIONS_MODEL", "openai")))
     if not out:  # unreachable now (keyless provider always present)
         raise SystemExit("No LLM key set (GROQ_API_KEY, GEMINI_API_KEY or LLM_BASE_URL/LLM_API_KEY).")
     return out
@@ -64,7 +67,7 @@ def llm_json(prompt, max_tokens=3000):
             except urllib.error.HTTPError as ex:
                 detail = ex.read()[:300].decode("utf-8", "ignore")
                 last = f"{model}: HTTP {ex.code} {detail[:120]}"
-                if ex.code == 429 and re.search(r"per day|TPD|RPD|daily", detail, re.I):
+                if ex.code == 429 and re.search(r"per day|TPD|RPD|daily|ByDay|86400", detail, re.I):
                     _dead.add((base, model)); print(f"  {model}: daily free limit reached, switching"); break
                 if ex.code in (429, 500, 502, 503) and attempt < 2:
                     wait = re.search(r"try again in ([0-9.]+)s", detail)
