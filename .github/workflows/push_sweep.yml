@@ -1,0 +1,16 @@
+name: Push Champ sweep to Sheet
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unlock and push
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in sweep.enc -out sweep.csv
+          python agents/push_sweep.py
