@@ -1,0 +1,41 @@
+name: Master list sync
+on:
+  workflow_run:
+    workflows: ["Champ agents"]
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: master-sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_KEY: ${{ secrets.DATA_KEY }}
+      SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+      SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Add new people to the Master list and log the sweep
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in vault.enc | tar xz
+          if [ -f master.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in master.enc -out state.json; fi
+          python agents/master_sync.py data state.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:DATA_KEY -in state.json -out master.enc
+          rm -rf data state.json
+      - name: Save state
+        run: |
+          git config user.name "champ-agents"
+          git config user.email "champ-agents@users.noreply.github.com"
+          git add master.enc
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Master list state $(date -u +%F)"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git rebase -q -X theirs origin/main && git push -q origin HEAD:main && echo "saved" && exit 0
+            git rebase --abort 2>/dev/null || true; sleep 10
+          done
+          exit 1
