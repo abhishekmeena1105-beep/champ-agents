@@ -56,6 +56,9 @@ def main():
     if not ranked.exists() and sweep.exists():
         shutil.copy(sweep, ranked)  # first run: the 501 already on the Sheet count as delivered
     store = Store(TAB, HN, ["Person"])
+    norm = lambda row: re.sub(r"[^a-z]", "", str(row.get("Person", "")).lower())  # "V.V. Ravi Kumar" == "VV Ravikumar"
+    store._key = norm
+    store.seen = {norm(r) for r in csv.DictReader(ranked.open(encoding="utf-8"))} if ranked.exists() else set()
     if sweep.exists():  # later sweeps by Champ: add only the new people
         for r in csv.DictReader(sweep.open(encoding="utf-8")):
             store.add(r)
