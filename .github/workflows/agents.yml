@@ -34,6 +34,7 @@ jobs:
           [ -n "$DATA_KEY" ] || { echo "missing key"; exit 1; }
           if [ -f vault.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in vault.enc | tar xz; fi
           mkdir -p data
+          if [ -f sweep.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in sweep.enc -out data/sweep.csv; fi
           pip install -q yt-dlp
       - name: Mic Drop (new podcast episodes)
         working-directory: agents
@@ -67,6 +68,10 @@ jobs:
       - name: Front Desk (clean Leads tab)
         working-directory: agents
         run: python leads.py
+        continue-on-error: true
+      - name: Ranker (one ranked master list)
+        working-directory: agents
+        run: python ranker.py
         continue-on-error: true
       - name: Lock and save data
         if: always()
