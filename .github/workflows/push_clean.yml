@@ -1,0 +1,25 @@
+name: Push clean master list
+on: workflow_dispatch
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send clean list to the "Master list (clean)" tab
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+          SHEET_WEBHOOK_URL: ${{ secrets.SHEET_WEBHOOK_URL }}
+          SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in clean.enc -out clean.csv
+          python - <<'PY'
+          import csv, json, os, urllib.request
+          rows = list(csv.reader(open("clean.csv", encoding="utf-8")))
+          head, body = rows[0], rows[1:]
+          for i in range(0, len(body), 300):
+              d = json.dumps({"secret": os.environ["SHEET_WEBHOOK_SECRET"], "tab": "Master list (clean)", "fields": head, "rows": body[i:i+300]}).encode()
+              r = urllib.request.urlopen(urllib.request.Request(os.environ["SHEET_WEBHOOK_URL"], d, {"Content-Type": "application/json"}), timeout=120)
+              print(r.read()[:100].decode())
+          PY
+          rm -f clean.csv
