@@ -144,7 +144,7 @@ class Store:
         self.new = []
 
 
-_DEAD = set()  # engines that blocked us this run: skip them instead of waiting
+_DEAD = {}  # engine -> time it may be used again (after a 403/429 rate limit)
 
 
 def _clean(s):
@@ -189,17 +189,17 @@ def _gnews(query, n, ua):
     return out
 
 
-ENGINES = [("ddg_lite", _ddg_lite), ("ddg_html", _ddg_html), ("google_news", _gnews)]
+ENGINES = [("ddg_lite", _ddg_lite), ("google_news", _gnews)]  # _ddg_html kept for later; returns nothing today
 ENGINE_HITS = {}
 
 
 def web_search(query, max_results=10):
-    """Free keyless web search with fallbacks: DuckDuckGo lite -> DuckDuckGo html -> Google News RSS.
-    An engine that blocks us (403/429) is skipped for the rest of the run. Public pages only."""
+    """Free keyless web search with fallback: DuckDuckGo lite -> Google News RSS.
+    An engine that rate-limits us (403/429) is rested for 10 minutes. Public pages only."""
     ua = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
           "Accept-Language": "en-IN,en;q=0.9"}
     for name, fn in ENGINES:
-        if name in _DEAD:
+        if _DEAD.get(name, 0) > time.time():
             continue
         try:
             out = fn(query, max_results, ua)
@@ -208,7 +208,7 @@ def web_search(query, max_results=10):
                 return out
         except urllib.error.HTTPError as ex:
             if ex.code in (403, 429, 202):
-                _DEAD.add(name); print(f"  search: {name} blocked ({ex.code}), switching engine")
+                _DEAD[name] = time.time() + 600; print(f"  search: {name} rate-limited ({ex.code}); using the next engine for 10 min")
         except Exception as ex:
             print(f"  search error ({name}): {ex}")
     return []
