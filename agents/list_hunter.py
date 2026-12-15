@@ -9,7 +9,8 @@ from common import ROOT, DATA, Store, fetch, llm_json, web_search
 FIELDS = ["found_on", "list_name", "person", "designation", "company", "sector", "note", "source_url"]
 SEEN = DATA / "list_seen_pages.json"
 PROMPT = """This text is from a public page: "{name}" ({url}). Extract every INDIAN business person and/or
-Indian company listed on it (founders, CEOs, MDs, award winners, portfolio companies, brands). Skip
+Indian company listed on it (founders, CEOs, MDs, owners, award winners, portfolio companies, brands,
+leading doctors who run clinics or hospitals, finance creators). Skip
 foreign-only entries, investors' own staff bios, politicians and celebrities. Use ONLY what the text says;
 never guess. If only a company is listed, leave person "". Return JSON only:
 {{"entries":[{{"person":"","designation":"","company":"","sector":"","note":"why listed, few words"}}]}}

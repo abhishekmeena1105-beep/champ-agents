@@ -20,3 +20,11 @@ Google News: VIP number plate auction | https://news.google.com/rss/search?q=VIP
 Google News: brand campaigns and CMOs | https://news.google.com/rss/search?q=brand+launches+campaign+CMO+OR+%22marketing+head%22+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en
 Google News: WhatsApp marketing brands | https://news.google.com/rss/search?q=WhatsApp+marketing+OR+%22WhatsApp+Business%22+brand+India+customers+when:7d&hl=en-IN&gl=IN&ceid=IN:en
 Google News: CXO moves (marketing, digital) | https://news.google.com/rss/search?q=appointed+%22Chief+Marketing+Officer%22+OR+%22Chief+Digital+Officer%22+OR+%22Chief+Business+Officer%22+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: IPO plans | https://news.google.com/rss/search?q=%22plans+IPO%22+OR+%22files+DRHP%22+India+company+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: NBFC | https://news.google.com/rss/search?q=NBFC+founder+OR+MD+raises+OR+expands+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: D2C revenue | https://news.google.com/rss/search?q=D2C+brand+crore+revenue+founder+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: top doctors | https://news.google.com/rss/search?q=IVF+OR+%22knee+replacement%22+OR+dermatologist+doctor+India+hospital+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: jewellers | https://news.google.com/rss/search?q=jewellers+owner+OR+MD+crore+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: real estate | https://news.google.com/rss/search?q=real+estate+developer+MD+OR+chairman+crore+project+India+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: manufacturers | https://news.google.com/rss/search?q=manufacturer+%22crore+turnover%22+OR+%22new+plant%22+India+chairman+when:2d&hl=en-IN&gl=IN&ceid=IN:en
+Google News: fintech brokers | https://news.google.com/rss/search?q=fintech+OR+broking+founder+India+raises+OR+launches+when:2d&hl=en-IN&gl=IN&ceid=IN:en
