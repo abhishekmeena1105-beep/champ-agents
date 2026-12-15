@@ -18,9 +18,7 @@ UA = {"User-Agent": "Mozilla/5.0 (ChampAgents)"}
 def providers():
     out = []
     if os.environ.get("GROQ_API_KEY"):  # fastest free option. Each model has its own free daily quota: rotate.
-        for gm in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,llama-3.3-70b-versatile,meta-llama/llama-4-scout-17b-16e-instruct,"
-                                 "qwen/qwen3-32b,moonshotai/kimi-k2-instruct,meta-llama/llama-4-maverick-17b-128e-instruct,"
-                                 "openai/gpt-oss-20b,llama-3.1-8b-instant").split(","):
+        for gm in os.environ.get("GROQ_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b").split(","):  # 15 Dec: other Groq models answer 404 on this key
             out.append(("https://api.groq.com/openai/v1", os.environ["GROQ_API_KEY"], gm.strip()))
     if os.environ.get("LLM_BASE_URL") and os.environ.get("LLM_API_KEY"):
         out.append((os.environ["LLM_BASE_URL"].rstrip("/"), os.environ["LLM_API_KEY"], os.environ.get("LLM_MODEL", "gpt-oss-120b")))
@@ -57,10 +55,19 @@ def llm_report():
 
 def health():
     """Ask every free model one tiny question and print which ones answer (shows up in the run log)."""
+    if os.environ.get("GROQ_API_KEY"):
+        try:
+            req = urllib.request.Request("https://api.groq.com/openai/v1/models",
+                                         headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"], **UA})
+            ids = [m["id"] for m in json.loads(urllib.request.urlopen(req, timeout=30).read())["data"]]
+            print("  health: Groq models on this key: " + ", ".join(sorted(ids)))
+        except Exception as ex:
+            print(f"  health: could not list Groq models ({ex})")
+    print("  health: Gemini key " + ("set" if os.environ.get("GEMINI_API_KEY") else "NOT SET (add GEMINI_API_KEY secret)"))
     for base, key, model in providers():
         global _dead
         saved = set(_dead); _dead = {(b, m) for b, _, m in providers() if (b, m) != (base, model)}
-        ok = llm_json('Reply with only this JSON: {"ok": 1}', 20).get("ok") == 1
+        ok = llm_json('Reply with only this JSON: {"ok": 1}', 300).get("ok") == 1
         _dead = saved if ok else saved | {(base, model)}
         print(f"  health: {model}: {'OK' if ok else 'NOT WORKING'}")
 
@@ -74,8 +81,12 @@ def llm_json(prompt, max_tokens=3000):
             continue
         for attempt in range(3):
             try:
-                body = json.dumps({"model": model, "temperature": 0, "max_tokens": max_tokens,
-                                   "messages": [{"role": "user", "content": prompt}]}).encode()
+                payload = {"model": model, "temperature": 0, "max_tokens": max_tokens,
+                           "messages": [{"role": "user", "content": prompt}]}
+                if "gpt-oss" in model and "groq" in base:
+                    # reasoning models spend tokens thinking: keep thinking short and leave room for the answer
+                    payload["reasoning_effort"] = "low"; payload["max_tokens"] = max(max_tokens, 1500)
+                body = json.dumps(payload).encode()
                 url = base if base.endswith("/openai") else base + "/chat/completions"
                 headers = {"Content-Type": "application/json", **UA}
                 if key:
