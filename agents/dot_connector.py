@@ -3,7 +3,7 @@ LinkedIn profile using free public web search (no LinkedIn login, read-only). Ru
 import csv, json, os, sys, time, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import urllib.parse
-from common import DATA, ENGINE_HITS, Store, llm_json, web_search
+from common import llm_report, DATA, ENGINE_HITS, Store, llm_json, web_search
 
 LEAD_FIELDS = ["Date", "Name", "Designation", "Company", "LinkedIn", "Score", "Best fit", "Email", "Phone"]
 FIELDS = ["score", "fit_offer", "company", "person", "role", "linkedin_url", "co_founders", "company_website",
@@ -56,7 +56,6 @@ def main():
         results = []
         for q in queries:
             results += web_search(q, 8)
-            time.sleep(4)
         if not results:
             continue  # search outage, not the lead's fault: don't burn a try
         text = "\n".join(f"- {x['title']} | {x['url']} | {x['snippet'][:300]}" for x in results)
@@ -83,6 +82,7 @@ def main():
             STATE.write_text(json.dumps(state, ensure_ascii=False, indent=0), encoding="utf-8")
         found += 1; with_li += "linkedin.com/in/" in li
     print(f"Dot Connector: {found} decision makers found, {with_li} with a LinkedIn profile (rest get a LinkedIn search link); engines used: {ENGINE_HITS}")
+    llm_report()
     store.save(); front.save()
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=0), encoding="utf-8")
 

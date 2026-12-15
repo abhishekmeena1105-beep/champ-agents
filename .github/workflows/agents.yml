@@ -16,7 +16,7 @@ jobs:
       LIST_MINUTES: "15"
       HAWK_MINUTES: "15"
       LEDGER_MINUTES: "10"
-      DOT_MINUTES: "30"
+      DOT_MINUTES: "45"
       FLUSH_SECONDS: "600"
       FEEDS_FILE: "feeds.txt"
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -37,6 +37,11 @@ jobs:
           mkdir -p data
           if [ -f sweep.enc ]; then openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -in sweep.enc -out data/sweep.csv; fi
           pip install -q yt-dlp
+      - name: AI health check (which free models answer today)
+        working-directory: agents
+        run: python -c "from common import health; health()"
+        timeout-minutes: 8
+        continue-on-error: true
       - name: Mic Drop (new podcast episodes)
         working-directory: agents
         run: python mic_drop.py
@@ -55,7 +60,7 @@ jobs:
         continue-on-error: true
       - name: Headline Hawk (older news, 4 months back)
         working-directory: agents
-        run: FEEDS_FILE=backfill_feeds.txt python headline_hawk.py
+        run: FEEDS_FILE=backfill_feeds.txt HAWK_MINUTES=5 python headline_hawk.py
         continue-on-error: true
       - name: The Ledger + Matchmaker (merge + score)
         working-directory: agents
